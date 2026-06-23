@@ -1,0 +1,75 @@
+import serial
+import serial.tools.list_ports
+import time
+
+class AlicatControllerGP:
+    def __init__(self, port="COM4", unit_id="A", max_flow_rate= 500, species="Ar",
+                 baudrate = 19200, timeout = 1, flow_tol = 0.5, serial_port = None):
+        self.unit_id = unit_id
+        self.max_flow_rate = max_flow_rate
+        self.species = species
+        self.last_flow_cmd = None
+        if serial_port is None:
+            self.port = port
+            try:
+                self.MFC_serial = serial.Serial(
+                port=port,
+                baudrate=baudrate,
+                bytesize=serial.EIGHTBITS,
+                parity=serial.PARITY_NONE,
+                stopbits=serial.STOPBITS_ONE,
+                timeout=timeout
+            )
+            except serial.SerialException as e:
+                print(f"Error opening port {port}: {e}")
+        else:
+            self.port = serial_port.port
+            self.MFC_serial = serial_port.serial_port
+
+        data = self.PollInfo()
+        self.last_flow = data[3]
+        self.set_species = data[7]
+        print("Last Recorded Flow: " + self.last_flow + " SmLm")
+
+    def FlowCommand(self, command = None):
+        if command is not None:
+            flow_num = int(command * 64000 / self.max_flow_rate)
+            flow_command = self.unit_id + str(flow_num) + "\r"
+            self.MFC_serial.write(flow_command.encode("utf-8"))
+            self.last_flow_cmd = command
+
+    def ClosePort(self):
+        self.MFC_serial.close()
+
+    def PollInfo(self):
+        poll_msg = self.unit_id + "\r"
+        self.MFC_serial.write(poll_msg.encode("utf-8"))
+        line = self.MFC_serial.read_until(b"\r")
+        data = line.decode('utf-8').strip()
+        # print(f"Received: {data}")
+        return data
+
+    def ValidateFlow(self):
+        if self.last_flow_cmd is not None:
+            self.PollInfo()
+            # TODO: Check flow is within the flow tolerance.
+        else:
+            self.PollInfo()
+            print("MFC" + self.unit_id + "has not been commanded yet. Current flow is: " + str(self.last_flow))
+
+    # TODO: Add specialized "first open" method that has a delayed check that readback is near command.
+    # Is that necessary?
+
+
+if __name__ == "__main__":
+    mfcA = AlicatControllerGP("COM4","A", 500)
+    # flow_Smlm = 2
+    # print("Commanding" + str(flow_Smlm) + "SmLm")
+    # mfcA.FlowCommand(flow_Smlm)
+    mfcA.PollInfo()
+
+
+
+
+
+# def alicatFlowCommand(unit_id, unit_max_flow, )
