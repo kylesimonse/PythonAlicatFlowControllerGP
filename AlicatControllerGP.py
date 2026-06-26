@@ -33,10 +33,11 @@ class AlicatControllerGP:
 
     def FlowCommand(self, command = None):
         if command is not None:
-            flow_num = int(command * 64000 / self.max_flow_rate)
+            clipped_cmd = self.FlowClip(command)
+            flow_num = int(clipped_cmd * 64000 / self.max_flow_rate)
             flow_command = self.unit_id + str(flow_num) + "\r"
             self.MFC_serial.write(flow_command.encode("utf-8"))
-            self.last_flow_cmd = command
+            self.last_flow_cmd = clipped_cmd
 
     def ClosePort(self):
         self.MFC_serial.close()
@@ -59,6 +60,17 @@ class AlicatControllerGP:
 
     # TODO: Add specialized "first open" method that has a delayed check that readback is near command.
     # Is that necessary?
+    def FlowClip(self, command):
+        if type(command) is float:
+            if command > self.max_flow_rate:
+                clipped_command = max_flow_rate
+            elif command < 0:
+                clipped_command = 0
+            else:
+                clipped_command = command
+            return clipped_command
+        else:
+            return None
 
 
 if __name__ == "__main__":
