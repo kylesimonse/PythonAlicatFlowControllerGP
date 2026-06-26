@@ -1,5 +1,4 @@
 import serial
-
 import SerialPort
 import AlicatControllerGP
 import FlowScheduler
