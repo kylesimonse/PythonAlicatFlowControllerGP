@@ -61,9 +61,9 @@ class AlicatControllerGP:
     # TODO: Add specialized "first open" method that has a delayed check that readback is near command.
     # Is that necessary?
     def FlowClip(self, command):
-        if type(command) is float:
+        if type(command) is float or type(command) is int:
             if command > self.max_flow_rate:
-                clipped_command = max_flow_rate
+                clipped_command = self.max_flow_rate
             elif command < 0:
                 clipped_command = 0
             else:
