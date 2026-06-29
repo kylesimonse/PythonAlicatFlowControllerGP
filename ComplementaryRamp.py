@@ -29,7 +29,7 @@ def ComplementaryRampComplete(MFC1, MFC2, SP1, SP2, time, timestep = 2):
 			MFC1.FlowCommand(SP1[0] - initalStep)
 	else:
 		rampDown = False
-		if abs(SP1[0] - 0) < MFC1.max_flow_rate / 100::
+		if abs(SP1[0] - 0) < MFC1.max_flow_rate / 100:
 			fromZero = True
 			initalStep = SP1[0]
 			SPA[0] = initialStep
@@ -37,9 +37,9 @@ def ComplementaryRampComplete(MFC1, MFC2, SP1, SP2, time, timestep = 2):
 			# TODO: Make this smoother. Could probably implement a flow schedule to ramp MFC1 down from the initial SP.
 			MFC1.FlowCommand(SPA[0])
 			time.sleep(45)
-			MFC2.FlowCommand(SPB[0] - initalStep/2)
+			MFC2.FlowCommand(SP2[0] - initalStep/2)
 			time.sleep(5)
-			MFC2.FlowCommand(SPB[0] - initalStep)
+			MFC2.FlowCommand(SP2[0] - initalStep)
 
 	schedule = [time]
  
