@@ -26,10 +26,11 @@ class AlicatControllerGP:
             self.port = serial_port.port
             self.MFC_serial = serial_port.serial_port
 
-        data = self.PollInfo()
-        self.last_flow = data[3]
-        self.set_species = data[7]
-        print("Last Recorded Flow: " + self.last_flow + " SmLm")
+        ## This broke at some point. Commenting out for now.
+        # data = self.PollInfo()
+        # self.last_flow = data[3]
+        # self.set_species = data[7]
+        # print("Last Recorded Flow: " + self.last_flow + " SmLm")
 
     def FlowCommand(self, command = None):
         if command is not None:
