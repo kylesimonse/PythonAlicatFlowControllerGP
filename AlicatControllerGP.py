@@ -80,9 +80,3 @@ if __name__ == "__main__":
     # print("Commanding" + str(flow_Smlm) + "SmLm")
     # mfcA.FlowCommand(flow_Smlm)
     mfcA.PollInfo()
-
-
-
-
-
-# def alicatFlowCommand(unit_id, unit_max_flow, )
