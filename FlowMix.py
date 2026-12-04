@@ -50,4 +50,5 @@ if __name__ == "__main__":
     MFCB = AlicatControllerGP.AlicatControllerGP(unit_id="B",max_flow_rate=100)
     MFCC = AlicatControllerGP.AlicatControllerGP(unit_id="C", max_flow_rate=200)
     MFCs = [MFCA, MFCB, MFCC]
-    comp = [0.4, 0.25, 0.35]
+    comp = [0.2, 0.3, 0.5]
+    FlowMix(MFCs, 80, comp, 60)

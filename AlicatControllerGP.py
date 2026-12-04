@@ -9,6 +9,7 @@ class AlicatControllerGP:
         self.max_flow_rate = max_flow_rate
         self.species = species
         self.last_flow_cmd = None
+        self.current_flow_rdbk = None
         if serial_port is None:
             self.port = port
             try:
@@ -48,6 +49,7 @@ class AlicatControllerGP:
         self.MFC_serial.write(poll_msg.encode("utf-8"))
         line = self.MFC_serial.read_until(b"\r")
         data = line.decode('utf-8').strip()
+        self.current_flow_rdbk = data[3]
         # print(f"Received: {data}")
         return data
 
@@ -57,7 +59,7 @@ class AlicatControllerGP:
             # TODO: Check flow is within the flow tolerance.
         else:
             self.PollInfo()
-            print("MFC" + self.unit_id + "has not been commanded yet. Current flow is: " + str(self.last_flow))
+            print("MFC" + self.unit_id + "has not been commanded yet. Current flow is: " + str(self.current_flow_rdbk))
 
     # TODO: Add specialized "first open" method that has a delayed check that readback is near command.
     # Is that necessary?
@@ -79,4 +81,8 @@ if __name__ == "__main__":
     # flow_Smlm = 2
     # print("Commanding" + str(flow_Smlm) + "SmLm")
     # mfcA.FlowCommand(flow_Smlm)
-    mfcA.PollInfo()
+    data = mfcA.PollInfo()
+    data_array = data.split(" ")
+    flow_rate = float(data_array[3])
+    print(flow_rate)
+    print(f"Polled MFC {mfcA.unit_id}")
