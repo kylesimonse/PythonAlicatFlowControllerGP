@@ -49,7 +49,7 @@ class AlicatControllerGP:
         self.MFC_serial.write(poll_msg.encode("utf-8"))
         line = self.MFC_serial.read_until(b"\r")
         data = line.decode('utf-8').strip()
-        self.current_flow_rdbk = data[3]
+        self.current_flow_rdbk = float(data[3])
         # print(f"Received: {data}")
         return data
 
@@ -81,8 +81,8 @@ if __name__ == "__main__":
     # flow_Smlm = 2
     # print("Commanding" + str(flow_Smlm) + "SmLm")
     # mfcA.FlowCommand(flow_Smlm)
-    data = mfcA.PollInfo()
-    data_array = data.split(" ")
+    data_array = mfcA.PollInfo()
+
     flow_rate = float(data_array[3])
     print(flow_rate)
     print(f"Polled MFC {mfcA.unit_id}")

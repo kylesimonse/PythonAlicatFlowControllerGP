@@ -1,6 +1,7 @@
 import FlowScheduler
 import time
 import AlicatControllerGP
+import SerialPort
 
 def FlowMix(alicats, flowSp, compositions, duration, timestep = 1):
     # Computes and commands the necessary flow rates for each alicat to obtain a desired blended composition at a given flow rate
@@ -28,7 +29,7 @@ def FlowMix(alicats, flowSp, compositions, duration, timestep = 1):
             try:
                 data = alicats[i].PollInfo()
                 # 3rd element should be current flow rate
-                SPi = [data[3], mixedSetpoints[i]]
+                SPi = [float(data[3]), mixedSetpoints[i]]
                 flowSchedulers.append(FlowScheduler.FlowScheduler(SPi, [duration]))
             except Exception as e:
                 print('Could not get current flow rate from polling.')
@@ -41,14 +42,19 @@ def FlowMix(alicats, flowSp, compositions, duration, timestep = 1):
         for i in range(len(alicats)):
             flow_command = flowSchedulers[i].InterpolateFlow(elapsed_time)
             alicats[i].FlowCommand(flow_command)
+        print(f"Commanded {alicats[0].last_flow_cmd} SmLm of {alicats[0].species}.")
         time.sleep(timestep)
     print("Mix composition complete.")
 
 # Function test
 if __name__ == "__main__":
-    MFCA = AlicatControllerGP.AlicatControllerGP(unit_id="A", max_flow_rate=500)
-    MFCB = AlicatControllerGP.AlicatControllerGP(unit_id="B",max_flow_rate=100)
-    MFCC = AlicatControllerGP.AlicatControllerGP(unit_id="C", max_flow_rate=200)
+    port = SerialPort.SerialPort()
+    # For the initial flow conditions, A = Ar, B = (4%N2, 96%C2H6), C = N2
+    MFCA = AlicatControllerGP.AlicatControllerGP(unit_id="A", max_flow_rate=500, serial_port=port)
+    MFCB = AlicatControllerGP.AlicatControllerGP(unit_id="B",max_flow_rate=500, serial_port=port)
+    MFCC = AlicatControllerGP.AlicatControllerGP(unit_id="C", max_flow_rate=200, serial_port=port)
     MFCs = [MFCA, MFCB, MFCC]
-    comp = [0.2, 0.3, 0.5]
+    comp = [0.2, 0.5, 0.3]
+    # MFCs = [MFCA, MFCC]
+    # comp = [0.5, 0.5]
     FlowMix(MFCs, 80, comp, 60)
