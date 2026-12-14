@@ -28,11 +28,11 @@ def FlowMix(alicats, flowSp, compositions, duration, timestep = 1):
         else:
             try:
                 data = alicats[i].PollInfo()
-                # 3rd element should be current flow rate
-                SPi = [float(data[3]), mixedSetpoints[i]]
+                # 5rd element should be current flow setpoint
+                SPi = [alicats[i].last_rec_flow_cmd, mixedSetpoints[i]]
                 flowSchedulers.append(FlowScheduler.FlowScheduler(SPi, [duration]))
             except Exception as e:
-                print('Could not get current flow rate from polling.')
+                print('Could not get cutrrent flow rate from polling.')
                 raise e
     # I could wrap this in a function.
     elapsed_time = 0.0
@@ -51,10 +51,8 @@ if __name__ == "__main__":
     port = SerialPort.SerialPort()
     # For the initial flow conditions, A = Ar, B = (4%N2, 96%C2H6), C = N2
     MFCA = AlicatControllerGP.AlicatControllerGP(unit_id="A", max_flow_rate=500, serial_port=port)
-    MFCB = AlicatControllerGP.AlicatControllerGP(unit_id="B",max_flow_rate=500, serial_port=port)
+    # MFCB = AlicatControllerGP.AlicatControllerGP(unit_id="B", max_flow_rate=500, serial_port=port)
     MFCC = AlicatControllerGP.AlicatControllerGP(unit_id="C", max_flow_rate=200, serial_port=port)
-    MFCs = [MFCA, MFCB, MFCC]
-    comp = [0.2, 0.5, 0.3]
-    # MFCs = [MFCA, MFCC]
-    # comp = [0.5, 0.5]
-    FlowMix(MFCs, 80, comp, 60)
+    MFCs = [MFCA, MFCC]
+    comp = [0.4, 0.6]
+    FlowMix(MFCs, 80, comp, 90)

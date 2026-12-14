@@ -10,6 +10,7 @@ class AlicatControllerGP:
         self.species = species
         self.last_flow_cmd = None
         self.current_flow_rdbk = None
+        self.last_rec_flow_cmd = None
         if serial_port is None:
             self.port = port
             try:
@@ -45,12 +46,19 @@ class AlicatControllerGP:
         self.MFC_serial.close()
 
     def PollInfo(self):
+        # Message should look like
+        # A +014.53 +027.52 +0041.1 +0040.2 0040.0     Ar
+        # Unit ID - Abs Press - Temp - Vol Flow - Mass Flow - SP - Species
         poll_msg = self.unit_id + "\r"
         self.MFC_serial.write(poll_msg.encode("utf-8"))
         line = self.MFC_serial.read_until(b"\r")
-        data = line.decode('utf-8').strip()
-        self.current_flow_rdbk = float(data[3])
-        # print(f"Received: {data}")
+        # print(line)
+        characters = line.decode('utf-8').strip()
+        # print(type(characters))
+        data = characters.split(" ")
+        self.current_flow_rdbk = float(data[4])
+        self.last_rec_flow_cmd = float(data[5])
+        print(f"Received: {data}")
         return data
 
     def ValidateFlow(self):
@@ -77,12 +85,11 @@ class AlicatControllerGP:
 
 
 if __name__ == "__main__":
-    mfcA = AlicatControllerGP("COM4","A", 500)
+    mfcA = AlicatControllerGP("COM4","F", 500)
     # flow_Smlm = 2
     # print("Commanding" + str(flow_Smlm) + "SmLm")
     # mfcA.FlowCommand(flow_Smlm)
     data_array = mfcA.PollInfo()
-
-    flow_rate = float(data_array[3])
+    flow_rate = float(data_array[4])
     print(flow_rate)
     print(f"Polled MFC {mfcA.unit_id}")
